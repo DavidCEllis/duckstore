@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -38,8 +39,11 @@ def store_main():
     searchform = SearchForm()
     # Set up the choices for tags and sources
     tag_select = select(Tag).order_by(Tag.name)
-    tags = [(item.Tag.name, item.Tag.name) for item in db_session.execute(tag_select)]
-    searchform.tags.choices = tags
+    tags = [
+        (item.Tag.name, item.Tag.name)
+        for item in db_session.execute(tag_select)
+    ]
+    searchform.tags.choices = tags  # type: ignore
 
     source_select = select(Source).order_by(Source.name)
     sources = [("", "")]
@@ -47,7 +51,7 @@ def store_main():
         (item.Source.name, item.Source.name)
         for item in db_session.execute(source_select)
     )
-    searchform.source.choices = sources
+    searchform.source.choices = sources  # type: ignore
 
     results = None
 
@@ -85,11 +89,14 @@ def edit_document():
         (item.Source.name, item.Source.name)
         for item in db_session.execute(source_select)
     ]
-    docform.sources.choices = sources
+    docform.sources.choices = sources  # type: ignore
 
     tag_select = select(Tag).order_by(Tag.name)
-    tags = [(item.Tag.name, item.Tag.name) for item in db_session.execute(tag_select)]
-    docform.tags.choices = tags
+    tags = [
+        (item.Tag.name, item.Tag.name)
+        for item in db_session.execute(tag_select)
+    ]
+    docform.tags.choices = tags  # type: ignore
 
     if docform.validate_on_submit():
         if doc_id:
@@ -100,6 +107,12 @@ def edit_document():
             edit_type = "new"
             document = Document()
             document.date_added = datetime.today()
+
+        # These types should not be None, assert they are the expected types
+        assert isinstance(docform.title.data, str)
+        assert isinstance(docform.date_received.data, datetime)
+        assert isinstance(docform.tags.data, list)
+        assert isinstance(docform.sources.data, list)
 
         document.title = docform.title.data
         document.date_received = docform.date_received.data
@@ -146,6 +159,9 @@ def edit_document():
         # Flask seems to just get an empty file if no files are chosen
         if "files" in request.files and request.files["files"].filename:
             for file in request.files.getlist("files"):
+                if not file.filename:
+                    continue
+
                 safe_name = secure_filename(file.filename)
                 outpath = prepare_storepath(folder / safe_name)
 
@@ -238,8 +254,11 @@ def delete_document():
 
 @duckstore.route("/docdata", methods=["POST"])
 def get_data():
-    docid = int(request.form.get("docid"))
-    result = db_session.execute(select(Document).where(Document.id == docid))
+    doc_id = request.form.get("doc_id")
+    if not doc_id:
+        return redirect(url_for(".store_main"))
+
+    result = db_session.execute(select(Document).where(Document.id == int(doc_id)))
     document = result.scalars().one_or_none()
     if document:
         data = document.to_dict()

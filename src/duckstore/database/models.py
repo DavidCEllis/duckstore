@@ -1,5 +1,5 @@
+import datetime
 from pathlib import Path
-from typing import Optional
 
 from sqlalchemy import (
     Table,
@@ -66,10 +66,10 @@ class File(Base):
 
     __tablename__ = "file"
 
-    id = Column(Integer, primary_key=True)
-    document_id = Column(Integer, ForeignKey("document.id"))
-    path = Column(String)  # Relative to the store folder.
-    original_name = Column(String)  # The original filename in case it got changed
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(Integer, ForeignKey("document.id"))
+    path: Mapped[str] = mapped_column(String)  # Relative to the store folder.
+    original_name: Mapped[str] = mapped_column(String)  # The original filename in case it got changed
 
     def __repr__(self):
         return self._repr_maker(id=self.id, path=self.path, original_name=self.original_name)
@@ -90,8 +90,8 @@ class Source(Base):
 
     __tablename__ = "source"
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
 
     def __repr__(self):
         return self._repr_maker(id=self.id, name=self.name)
@@ -106,8 +106,8 @@ class Tag(Base):
     """
 
     __tablename__ = "tag"
-    id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
 
     def __repr__(self):
         return self._repr_maker(id=self.id, name=self.name)
@@ -123,18 +123,18 @@ class Document(Base):
 
     __tablename__ = "document"
 
-    id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    description = Column(String)
-    location = Column(String)  # If there's a physical copy where did I put it.
-    date_added = Column(DateTime, server_default=func.now())
-    date_received = Column(Date)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    description: Mapped[str | None] = mapped_column(String)
+    location: Mapped[str | None] = mapped_column(String)  # If there's a physical copy where did I put it.
+    date_added: Mapped[datetime.datetime] = mapped_column(DateTime, server_default=func.now())
+    date_received: Mapped[datetime.date] = mapped_column(Date)
 
-    files = relationship("File", backref="document", cascade="all, delete-orphan")
-    sources = relationship(
+    files: Mapped[list[File]] = relationship("File", backref="document", cascade="all, delete-orphan")
+    sources: Mapped[list[Source]] = relationship(
         "Source", secondary=associate_document_source, backref="documents"
     )
-    tags = relationship("Tag", secondary=associate_document_tag, backref="documents")
+    tags: Mapped[list[Tag]] = relationship("Tag", secondary=associate_document_tag, backref="documents")
 
     def __repr__(self):
         if self.location:

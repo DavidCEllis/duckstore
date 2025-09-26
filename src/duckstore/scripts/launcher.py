@@ -5,7 +5,7 @@ import sys
 import click
 
 
-from duckstore.config import db_name
+from duckstore.config import DB_NAME
 from duckstore.util import get_archive_dialog, get_folder_dialog, extract_archive
 from duckstore.app import create_app
 
@@ -30,18 +30,18 @@ from duckstore.app import create_app
 @click.option("--password", help="Password if the 7z archive is encrypted.")
 def launch(folder, create, archive, shell, password):
     if folder:
-        db_path = folder / db_name
+        db_path = folder / DB_NAME
     else:
         # If there's a duckstore.db in the working directory use that, otherwise ask
         folder = Path.cwd()
-        db_path = folder / db_name
+        db_path = folder / DB_NAME
 
         if not db_path.is_file():
             folder = get_folder_dialog()
             if not folder:
                 click.echo("Folder not selected - Exiting.")
                 sys.exit(1)
-            db_path = folder / db_name
+            db_path = folder / DB_NAME
 
     if db_path.is_file():
         # If a database is found in the folder, just load that.

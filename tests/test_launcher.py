@@ -7,7 +7,7 @@ from unittest.mock import patch, MagicMock
 
 from click.testing import CliRunner
 
-from duckstore.config import db_name
+from duckstore.config import DB_NAME
 from duckstore.scripts.launcher import launch
 
 
@@ -18,7 +18,7 @@ def test_launch_loads_db(db_folder):
     runner = CliRunner()
 
     db_folder_path = Path(db_folder)
-    db_path = db_folder_path / db_name
+    db_path = db_folder_path / DB_NAME
 
     assert db_path.is_file()
 

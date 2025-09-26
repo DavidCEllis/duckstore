@@ -1,29 +1,33 @@
 import json
 from pathlib import Path
 
-
-secrets_file = (Path(__file__).parents[2] / ".secrets").resolve()
-db_name = "duckstore.db"
-store_name = "store"
+from ducktools.classbuilder.prefab import Prefab, attribute
+from .class_customise import as_config_maker
 
 
-class Config:
-    try:
-        _secrets = json.loads(secrets_file.read_text())
-    except FileNotFoundError:
-        SECRET_KEY = None
-    else:
-        SECRET_KEY = _secrets["SECRET_KEY"]
-
-    STORE_PATH = None
-    STORE_NAME = store_name
-    DB_NAME = db_name
-    MAX_CONTENT_LENGTH = 100 * 1024**2
-    WTF_CSRF_ENABLED = True
-    PRETTIFY = True
+SECRETS_FILE = (Path(__file__).parents[2] / ".secrets").resolve()
+DB_NAME = "duckstore.db"
+STORE_NAME = "store"
 
 
-def make_config(configname, store_path):
-    new_config = type(configname, (Config,), {"STORE_PATH": store_path})
+class ConfigBase(Prefab):
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        cls.as_config = as_config_maker
 
-    return new_config
+
+class Config(ConfigBase):
+    store_path: Path
+    secret_key: str = attribute(default=None)  # type: ignore  # conversion happens in post_init
+    store_name: str = STORE_NAME
+    db_name: str = DB_NAME
+    max_content_length: int = 100 * 1024**2
+    wtf_csrf_enabled: bool = True
+    prettify: bool = True
+
+    def __prefab_post_init__(self, secret_key: str | None) -> None:
+        if secret_key is None:
+            _secrets = json.loads(SECRETS_FILE.read_text())
+            self.secret_key = _secrets["SECRET_KEY"]
+        else:
+            self.secret_key = secret_key

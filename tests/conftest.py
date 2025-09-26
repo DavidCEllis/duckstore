@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import pytest
 from duckstore.app import create_app
 from duckstore.database import create_db
-from duckstore.config import db_name
+from duckstore.config import DB_NAME
 
 src_folder = Path("./src").resolve()
 sys.path.insert(0, str(src_folder))
@@ -21,7 +21,7 @@ def db_folder():
     tempdir = TemporaryDirectory(dir=store_base)
     folder = tempdir.name
     folder_path = Path(folder)
-    create_db(folder_path / db_name, replace=False)
+    create_db(folder_path / DB_NAME, replace=False)
     yield folder
 
     tempdir.cleanup()
@@ -31,7 +31,7 @@ def db_folder():
 def client():
     """
     Provide the flask test client.
-    
+
     :return:
     """
     store_base = test_folder / "stores"

@@ -1,6 +1,6 @@
 [build-system]
 requires = [
-    "setuptools>=61.0",
+    "setuptools>=80.0",
 ]
 build-backend = "setuptools.build_meta"
 
@@ -12,12 +12,11 @@ authors = [
 ]
 readme = "README.md"
 
-requires-python = ">=3.11"
+requires-python = "~=3.13.5"
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
-    "Operating System :: Microsoft :: Windows :: Windows 10",
 ]
 
 dependencies = [
@@ -28,16 +27,22 @@ dependencies = [
     "flask>=3.1",
     "flask-pretty>=0.2.0",
     "flask-wtf>=1.2",
+    "greenlet>=3.2",
+    "platformdirs>=4.4",
     "py7zr>=1.0",
     "sqlalchemy>=2.0.43",
+    "werkzeug>=3.1",
     "wtforms>=3.2.1",
 ]
 
 dynamic = ['version']
 
-[project.optional-dependencies]
-testing = ["pytest", "pytest-cov"]
-dev = ["black", "sphinx"]
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "sphinx>=8.2",
+]
 
 [project.scripts]
 duckstore = "duckstore.scripts.launcher:launch"
@@ -47,23 +52,3 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.dynamic]
 version = {attr = "duckstore.__version__"}
-
-[tool.black]
-include = '\.pyi?$'
-exclude = '''
-
-(
-  /(
-      \.eggs         # exclude a few common directories in the
-    | \.git          # root of the project
-    | \.hg
-    | \.mypy_cache
-    | \.tox
-    | \.venv
-    | _build
-    | buck-out
-    | build
-    | dist
-  )/
-)
-'''

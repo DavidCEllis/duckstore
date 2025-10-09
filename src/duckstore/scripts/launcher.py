@@ -1,8 +1,10 @@
 from code import InteractiveConsole
 from pathlib import Path
+import socket
 import sys
 
 import click
+import waitress
 
 
 from duckstore.config import DB_NAME
@@ -115,7 +117,8 @@ def launch(folder, create, archive, shell, password):
         console.interact()
     else:
         app = create_app(folder, create=create)
-        app.run()
+        # app.run()
+        waitress.serve(app, listen="*:8080")
 
 
 if __name__ == "__main__":

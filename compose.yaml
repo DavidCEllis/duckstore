@@ -1,0 +1,8 @@
+services:
+  duckstore_server:
+    build:
+      context: .
+    volumes:
+      - $HOME/Documents/Duckstore:/storedata
+    ports:
+      - 8080:8080

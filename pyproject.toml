@@ -1,18 +1,19 @@
 [build-system]
 requires = [
-    "setuptools>=80.0",
+    "uv_build>=0.9.0,<0.10.0",
 ]
-build-backend = "setuptools.build_meta"
+build-backend = "uv_build"
 
 [project]
 name = "duckstore"
+version = "0.1.0"
 description = "Document store for Personal Documents"
 authors = [
     { name = "David C Ellis" },
 ]
 readme = "README.md"
 
-requires-python = "~=3.13.5"
+requires-python = "~=3.13.7"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3.13",
@@ -31,11 +32,10 @@ dependencies = [
     "platformdirs>=4.4",
     "py7zr>=1.0",
     "sqlalchemy>=2.0.43",
+    "waitress>=3.0.2",
     "werkzeug>=3.1",
     "wtforms>=3.2.1",
 ]
-
-dynamic = ['version']
 
 [dependency-groups]
 dev = [
@@ -46,9 +46,3 @@ dev = [
 
 [project.scripts]
 duckstore = "duckstore.scripts.launcher:launch"
-
-[tool.setuptools]
-package-dir = {"" = "src"}
-
-[tool.setuptools.dynamic]
-version = {attr = "duckstore.__version__"}

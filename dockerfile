@@ -1,7 +1,5 @@
 # 3.13 base image
-FROM astral/uv:python3.13-bookworm-slim
-
-WORKDIR /duckstore
+FROM astral/uv:python3.13-bookworm
 
 # Create a non-privileged user that the app will run under.
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
@@ -9,9 +7,8 @@ ARG UID=10001
 RUN adduser \
     --disabled-password \
     --gecos "" \
-    --home "/nonexistent" \
+    --home "/home/appuser" \
     --shell "/sbin/nologin" \
-    --no-create-home \
     --uid "${UID}" \
     appuser
 
@@ -26,8 +23,8 @@ ENV PYTHONUNBUFFERED=1
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_NO_DEV=1
 
+WORKDIR /duckstore
 COPY . .
-
 RUN uv sync --locked
 
 EXPOSE 8080/tcp

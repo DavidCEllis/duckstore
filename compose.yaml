@@ -1,8 +1,12 @@
 services:
-  duckstore_server:
+  duckstore:
+    environment:
+      - DATABASE_FOLDER=${DATABASE_FOLDER}
+      - DUCKSTORE_SECRET_KEY=${DUCKSTORE_SECRET_KEY}
+    container_name: duckstore
     build:
       context: .
     volumes:
-      - $HOME/Documents/Duckstore:/storedata
+      - ${DATABASE_FOLDER}:/storedata
     ports:
       - 8080:8080

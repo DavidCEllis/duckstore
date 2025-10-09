@@ -5,13 +5,16 @@ Document store to manage important documents
 Inspired by: https://github.com/alexwlchan/docstore
 
 ## How do I launch this again? ##
-Install via pip for development 
-`pip install -e .`
-Run `duckstore` in the terminal.
-This will run on the flask test server and that's enough for the purpose of this project.
-This is not intended to be run across the internet, just on a local network.
 
-Make sure ghostscript is installed for the PDF compression.
+To run locally (needed for initial database construction currently):
+  * Make a .secrets file in JSON format with a value for SECRET_KEY
+  * uv run duckstore
+
+To run in Docker:
+  * First make the database locally and copy it to the server.
+  * Make .env file with two values
+    * DATABASE_FOLDER to point to the folder containing the duckstore.db file
+    * DUCKSTORE_SECRET_KEY with the secret key value
 
 ## Why remake this ##
 

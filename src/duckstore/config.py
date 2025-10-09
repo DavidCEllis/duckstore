@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 
@@ -27,7 +28,11 @@ class Config(ConfigBase):
 
     def __prefab_post_init__(self, secret_key: str | None) -> None:
         if secret_key is None:
-            _secrets = json.loads(SECRETS_FILE.read_text())
-            self.secret_key = _secrets["SECRET_KEY"]
+            key = os.environ.get("DUCKSTORE_SECRET_KEY")
+            if key:
+                self.secret_key = key
+            else:
+                _secrets = json.loads(SECRETS_FILE.read_text())
+                self.secret_key = _secrets["SECRET_KEY"]
         else:
             self.secret_key = secret_key

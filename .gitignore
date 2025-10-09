@@ -220,3 +220,6 @@ stores/
 **/.secrets
 # Database file
 **/*.sql
+
+# Modified docker compose file
+compose.yaml

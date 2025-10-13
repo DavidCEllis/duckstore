@@ -36,10 +36,10 @@ function fillForm(data) {
 
 }
 
-function getDoc(docid) {
+function getDoc(doc_id) {
   $.post(
     '/docdata',
-    {'docid': docid},
+    {'doc_id': doc_id},
     function (doc, status) {
       if (status === 'success') {
         fillForm(doc)

@@ -1,3 +1,4 @@
+import datetime
 from pathlib import Path
 
 from sqlalchemy import (
@@ -11,38 +12,43 @@ from sqlalchemy import (
     func,
     select,
 )
-from sqlalchemy.orm import relationship, declarative_base
+from sqlalchemy.orm import mapped_column, relationship, DeclarativeBase, Mapped
 
 
-Base = declarative_base()
-
-
-def add_repr(cls):
-    def _repr(obj, **fields):
-        classname = obj.__class__.__name__
+class Base(DeclarativeBase):
+    """
+    Base class for SQLAlchemy tables
+    """
+    def _repr_maker(self, **fields):
+        classname = self.__class__.__name__
         output_values = [f"{key!s}={value!r}" for key, value in fields.items()]
         output_base = " ".join(item for item in output_values)
         reprstring = f"<{classname} {output_base}>"
         return reprstring
 
-    cls._repr = _repr
-    return cls
 
-
-def make_association_table(source1, source2):
+def make_association_table(source1, source2, association_element="id"):
     """
     Shortcut function for making association tables based on tablenames
-    assuming that 'id' is the element needed for association
 
     :param source1: First table that makes part of the many-to-many relationship
     :param source2: Second table
+    :param association_element: the column name for association on both tables
     :return: An association table that connects the two
     """
     return Table(
         f"associate_{source1}_{source2}",
         Base.metadata,
-        Column(f"{source1}_id", ForeignKey(f"{source1}.id"), primary_key=True),
-        Column(f"{source2}_id", ForeignKey(f"{source2}.id"), primary_key=True),
+        Column(
+            f"{source1}_{association_element}",
+            ForeignKey(f"{source1}.{association_element}"),
+            primary_key=True
+        ),
+        Column(
+            f"{source2}_{association_element}",
+            ForeignKey(f"{source2}.{association_element}"),
+            primary_key=True
+        ),
     )
 
 
@@ -50,7 +56,6 @@ associate_document_source = make_association_table("document", "source")
 associate_document_tag = make_association_table("document", "tag")
 
 
-@add_repr
 class File(Base):
     """
     The Actual File links for the documents.
@@ -61,13 +66,13 @@ class File(Base):
 
     __tablename__ = "file"
 
-    id = Column(Integer, primary_key=True)
-    document_id = Column(Integer, ForeignKey("document.id"))
-    path = Column(String)  # Relative to the store folder.
-    original_name = Column(String)  # The original filename in case it got changed
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(Integer, ForeignKey("document.id"))
+    path: Mapped[str] = mapped_column(String)  # Relative to the store folder.
+    original_name: Mapped[str] = mapped_column(String)  # The original filename in case it got changed
 
     def __repr__(self):
-        return self._repr(id=self.id, path=self.path, original_name=self.original_name)
+        return self._repr_maker(id=self.id, path=self.path, original_name=self.original_name)
 
     def to_dict(self):
         return {"id": self.id, "path": self.path, "original_name": self.original_name}
@@ -76,7 +81,6 @@ class File(Base):
         return Path(store_folder, self.path)
 
 
-@add_repr
 class Source(Base):
     """
     Companies/People/Agencies that sent the document.
@@ -86,34 +90,32 @@ class Source(Base):
 
     __tablename__ = "source"
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
 
     def __repr__(self):
-        return self._repr(id=self.id, name=self.name)
+        return self._repr_maker(id=self.id, name=self.name)
 
     def to_dict(self):
         return {"id": self.id, "name": self.name}
 
 
-@add_repr
 class Tag(Base):
     """
     Other assorted tags that can be given to documents
     """
 
     __tablename__ = "tag"
-    id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
 
     def __repr__(self):
-        return self._repr(id=self.id, name=self.name)
+        return self._repr_maker(id=self.id, name=self.name)
 
     def to_dict(self):
         return {"id": self.id, "name": self.name}
 
 
-@add_repr
 class Document(Base):
     """
     The Main Document Table
@@ -121,22 +123,22 @@ class Document(Base):
 
     __tablename__ = "document"
 
-    id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    description = Column(String)
-    location = Column(String)  # If there's a physical copy where did I put it.
-    date_added = Column(DateTime, server_default=func.now())
-    date_received = Column(Date)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    description: Mapped[str | None] = mapped_column(String)
+    location: Mapped[str | None] = mapped_column(String)  # If there's a physical copy where did I put it.
+    date_added: Mapped[datetime.datetime] = mapped_column(DateTime, server_default=func.now())
+    date_received: Mapped[datetime.date] = mapped_column(Date)
 
-    files = relationship("File", backref="document", cascade="all, delete-orphan")
-    sources = relationship(
+    files: Mapped[list[File]] = relationship("File", backref="document", cascade="all, delete-orphan")
+    sources: Mapped[list[Source]] = relationship(
         "Source", secondary=associate_document_source, backref="documents"
     )
-    tags = relationship("Tag", secondary=associate_document_tag, backref="documents")
+    tags: Mapped[list[Tag]] = relationship("Tag", secondary=associate_document_tag, backref="documents")
 
     def __repr__(self):
         if self.location:
-            return self._repr(
+            return self._repr_maker(
                 id=self.id,
                 title=self.title,
                 location=self.location,
@@ -145,7 +147,7 @@ class Document(Base):
                 tags=f"[{', '.join(t.name for t in self.tags)}]",
             )
         else:
-            return self._repr(
+            return self._repr_maker(
                 id=self.id,
                 title=self.title,
                 date_added=self.date_added.strftime("%Y-%m-%d"),

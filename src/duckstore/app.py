@@ -4,11 +4,11 @@ from flask import Flask
 from flask_bootstrap import Bootstrap4
 from flask_pretty import Prettify
 
-from .config import make_config, db_name
+from .config import Config
 from .database import bind_session, cleanup_session, create_db
 
 
-def create_app(folder_path=".", create=False):
+def create_app(folder_path: Path | str = ".", create: bool = False) -> Flask:
     """
     Create an application instance from a duckstore folder
 
@@ -18,13 +18,15 @@ def create_app(folder_path=".", create=False):
     """
 
     folder_path = Path(folder_path).resolve()
-    config = make_config("AppConfig", folder_path)
+
+    config = Config(store_path=folder_path)
+
     app = Flask(__name__)
-    app.config.from_object(config)
+    app.config.update(config.as_config())
 
     # Set up the session
-    db_path = folder_path / db_name
-    store_path = folder_path / config.STORE_NAME
+    db_path = folder_path / config.db_name
+    store_path = folder_path / config.store_name
     store_path.mkdir(exist_ok=True)
     if not db_path.exists():
         if create:

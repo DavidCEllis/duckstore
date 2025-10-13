@@ -39,5 +39,5 @@ class DocumentForm(FlaskForm):
     tags = MultipleTagField("Tags")
     sources = MultipleTagField("Sources")
     files = MultipleFileField("Files")
-    compress_pdf = BooleanField("Compress PDFs")
+    compress_pdf = BooleanField("Compress PDFs", default=True)
     submit = SubmitField()
